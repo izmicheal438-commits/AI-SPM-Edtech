@@ -1,0 +1,272 @@
+# 🚀 AI SPM EDTECH SAAS APP (FINAL FUN + LOW-USAGE ARCHITECTURE)
+
+Full production blueprint (Expo + Express + Next.js + Supabase + Gemini)
+Optimized for LOW Replit usage + HIGH retention + FUN gamified learning
+
+---
+# 📁 FINAL TECH STACK
+
+## 🌐 Web
+- Next.js (Dashboard + Teacher)
+
+## 📱 Mobile
+- Expo (React Native)
+
+## ⚙️ Backend
+- Express.js (Single API Layer)
+
+## 🗄️ Database
+- Supabase
+
+## 🤖 AI
+- Gemini 1.5 Flash (ONLY when needed)
+
+## 🎨 UI
+- Tailwind + NativeWind
+
+## 🔔 SERVICES
+- Firebase (notifications)
+- Stripe (payments)
+- Spotify API (music)
+
+---
+# 🧠 CORE PRINCIPLE (VERY IMPORTANT)
+
+## ⚡ ZERO-WASTE AI RULE
+- 80–90% requests = NO AI
+- Use cache first
+- Use local logic first
+- AI only for complex reasoning
+
+---
+# ⚡ SMART AI ROUTER
+```js
+function route(input){
+  if(isSimpleMath(input)) return LOCAL;
+  if(isCached(input)) return CACHE;
+  if(isQuizRequest(input)) return LOCAL_BANK;
+  return GEMINI;
+}
+```
+
+---
+# 🧠 AI PERSONAL STUDY BRAIN
+- Tracks learning behavior
+- Detects weak topics
+- Suggests next action
+- Builds user learning profile
+
+OUTPUT EXAMPLE:
+- "Weak: Algebra step 2"
+- "Best study time: 9PM"
+
+---
+# 📅 DAILY STUDY GENERATOR
+- Auto timetable based on:
+  - exam date
+  - weak topics
+  - available time
+
+---
+# 🧪 EXAM SIMULATION MODE
+- Full SPM paper simulation
+- Timer system
+- No hints
+- Auto AI marking AFTER submit
+
+---
+# 🧠 MISTAKE MEMORY SYSTEM
+- Stores wrong answers
+- Detects repeated mistakes
+- Re-test schedule automatically
+
+---
+# 🏆 CLASS COMPETITION SYSTEM
+- Class vs class XP battle
+- School leaderboard
+- Weekly ranking reset
+
+---
+# ⏳ SPM COUNTDOWN SYSTEM
+- Live countdown
+- Motivation meter
+- Daily target adjustment
+
+---
+# ⏰ STUDY ALARM SYSTEM
+- Smart reminders
+- Suggests weak topic revision
+- Study session alerts
+
+---
+# 📆 CUSTOM DAILY SCHEDULE
+- Drag & drop timetable
+- AI auto adjust schedule
+
+---
+# 🎵 SPOTIFY STUDY MODE
+- Auto play focus music
+- Study / Chill / Exam mode playlists
+- Auto start on session
+
+---
+# 🏠 UX/UI DESIGN (CLEAN SYSTEM)
+
+## PRINCIPLE
+- 1 screen = 1 action
+- No clutter
+- AI hidden behind single input
+
+---
+
+## HOME SCREEN
+- Today Task (1 only)
+- Start Study Button
+- Streak + XP mini widget
+
+---
+
+## AI INPUT (SINGLE SYSTEM)
+User types:
+"anything"
+
+AI decides:
+- question → answer
+- quiz → generate quiz
+- notes → summary
+- solve → math
+
+---
+
+## MOBILE NAV (EXPO)
+- Home
+- Study
+- AI Brain
+- Profile
+
+---
+# 🏆 ACHIEVEMENT SYSTEM (FULL GAMIFICATION)
+
+## 🎯 STUDY ACHIEVEMENTS
+- First Step (first study)
+- 1 Hour Focus
+- 7 Day Streak
+- No Mistake Zone
+- SPM Survivor
+
+---
+
+## 🧠 AI BRAIN ACHIEVEMENTS
+- Self Awareness (AI detects weakness)
+- Improvement Arc (+20% score)
+- Pattern Breaker (fix repeated mistakes)
+- Laser Focus (no distraction session)
+
+---
+
+## 🧪 EXAM ACHIEVEMENTS
+- Paper Finisher
+- Under Pressure (no pause exam)
+- A Grade Path
+- Hard Mode Master
+
+---
+
+## 🏆 SOCIAL ACHIEVEMENTS
+- Invite Friend
+- Class Leader
+- School Champion
+- Viral Student
+
+---
+
+## 🎁 REWARDS SYSTEM
+Unlock:
+- XP boost
+- Spotify playlists
+- AI hints
+- Exam mode access
+
+---
+# 🎮 EXTRA GAMIFICATION FEATURES
+
+## 📌 DAILY QUEST SYSTEM
+- Complete 1 quiz
+- Fix 3 mistakes
+- Study 30 min
+
+---
+
+## 🧘 BURNOUT DETECTION
+- Detect fatigue
+- Suggest break
+- Adjust schedule
+
+---
+
+## 📊 WEEKLY PERFORMANCE INSIGHT
+- Weak topics
+- Improvement rate
+- Best study time
+
+---
+
+## 🔁 SPACED REPETITION
+- Auto repeat weak topics
+- AI schedules revision
+
+---
+
+## 🎵 MOOD MODE
+- Focus / Chill / Exam mode
+- Spotify auto changes
+
+---
+
+## 🔥 AI MOTIVATION ENGINE
+- Encourage if consistent
+- Warn if inactive
+- Adjust plan dynamically
+
+---
+# 💰 MONETIZATION
+- RM5 premium
+Unlock:
+- Exam simulation
+- AI brain full mode
+- Marking system
+
+---
+# ⚡ PERFORMANCE RULES
+- Cache everything possible
+- No duplicate AI calls
+- Batch requests if needed
+- Minimal payload
+
+---
+# 🚀 CORE FLOW
+```
+Open App
+→ AI Study Brain
+→ Daily Plan Generated
+→ Study Session
+→ Spotify plays
+→ Quiz / Exam
+→ Mistake logged
+→ AI updates brain
+```
+
+---
+# 🧠 FINAL RESULT
+✔ Fun gamified SPM app
+✔ AI personal study brain
+✔ Exam simulation system
+✔ Achievement system fully working
+✔ Spotify + countdown + alarms
+✔ Ultra low AI cost system
+✔ Expo + Express architecture
+✔ Clean UX (Duolingo style)
+
+---
+# 🧠 STATUS
+🔥 READY FOR VIRAL MVP LAUNCH (LOW COST + HIGH RETENTION)
