@@ -32,6 +32,7 @@ import {
   setReminder,
   type Reminder,
 } from "@/lib/rewards";
+import { useAuth } from "@/lib/auth";
 
 type Saved = {
   id: string;
@@ -55,6 +56,7 @@ export default function ProfileScreen() {
   const [available, setAvailable] = useState(0);
   const [reminder, setRem] = useState<Reminder | null>(null);
   const [reminderTime, setReminderTime] = useState("19:00");
+  const { user, isLoading: authLoading, isAuthenticated, login, logout } = useAuth();
 
   useFocusEffect(
     useCallback(() => {
@@ -152,6 +154,65 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </LinearGradient>
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <View style={styles.cardHead}>
+            <Feather
+              name={isAuthenticated ? "user-check" : "user"}
+              size={16}
+              color={isAuthenticated ? c.success : c.primary}
+            />
+            <Text style={[styles.cardTitle, { color: c.foreground }]}>
+              {isAuthenticated ? "Signed in" : "Save your progress"}
+            </Text>
+          </View>
+          {authLoading ? (
+            <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+              Checking...
+            </Text>
+          ) : isAuthenticated ? (
+            <>
+              <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+                {user?.email ||
+                  [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+                  "Account connected"}
+              </Text>
+              <Pressable
+                onPress={logout}
+                style={[
+                  styles.dateBtn,
+                  { backgroundColor: c.muted, alignSelf: "flex-start" },
+                ]}
+              >
+                <Text
+                  style={[styles.dateBtnText, { color: c.foreground }]}
+                >
+                  Log out
+                </Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+                Sign in to back up XP, streaks and quests across devices.
+              </Text>
+              <Pressable
+                onPress={login}
+                style={[
+                  styles.dateBtn,
+                  { backgroundColor: c.primary, alignSelf: "flex-start" },
+                ]}
+              >
+                <Text style={styles.dateBtnText}>Sign in / Sign up</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
 
         <View style={styles.statRow}>
           <Stat color={c} label="Streak" value={stats?.streak ?? 0} icon="zap" />

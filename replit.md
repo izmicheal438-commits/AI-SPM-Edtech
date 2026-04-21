@@ -29,6 +29,14 @@ Shared libs:
 - `AI_INTEGRATIONS_GEMINI_BASE_URL`, `AI_INTEGRATIONS_GEMINI_API_KEY` — provisioned by the Gemini integration.
 - `EXPO_PUBLIC_DOMAIN` — used by the mobile client to call the API.
 
+## Auth (Replit OIDC)
+- DB schema in `lib/db/src/schema/auth.ts` (users + sessions). Pushed to Postgres.
+- Server auth: `artifacts/api-server/src/lib/auth.ts`, `middlewares/authMiddleware.ts`, `routes/auth.ts` (login/callback/logout + mobile token-exchange/logout). `app.ts` wires `cookieParser`, CORS with credentials, `authMiddleware`.
+- Mobile auth: `artifacts/spm-tutor/lib/auth.tsx` (`AuthProvider`, `useAuth`). Wrapped in `_layout.tsx`. Uses `expo-auth-session` PKCE + `expo-secure-store` for token. Profile tab shows Sign in / Log out card.
+- Metro `blockList` excludes openid-client + secure-store temp dirs.
+- Env: relies on `REPL_ID`, `EXPO_PUBLIC_REPL_ID`, `EXPO_PUBLIC_DOMAIN` (set in dev script).
+- Stripe: blocked on free tier, premium UI is visual-only.
+
 ## Notes
 
 - AsyncStorage keys: `spm:chat:v1` (chat history), `spm:saved:v1` (saved items).
