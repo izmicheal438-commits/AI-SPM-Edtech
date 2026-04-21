@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -25,6 +25,13 @@ import {
   type Stats,
 } from "@/lib/gamification";
 import { loadJSON, saveJSON } from "@/lib/storage";
+import {
+  availableXP,
+  getReminder,
+  resetTutorial,
+  setReminder,
+  type Reminder,
+} from "@/lib/rewards";
 
 type Saved = {
   id: string;
@@ -45,6 +52,9 @@ export default function ProfileScreen() {
   const [examInput, setExamInput] = useState("");
   const [saved, setSaved] = useState<Saved[]>([]);
   const [openSaved, setOpenSaved] = useState<string | null>(null);
+  const [available, setAvailable] = useState(0);
+  const [reminder, setRem] = useState<Reminder | null>(null);
+  const [reminderTime, setReminderTime] = useState("19:00");
 
   useFocusEffect(
     useCallback(() => {
@@ -53,15 +63,34 @@ export default function ProfileScreen() {
         getUnlocked(),
         getExamDate(),
         loadJSON<Saved[]>(SAVED_KEY, []),
-      ]).then(([s, u, d, sv]) => {
+        availableXP(),
+        getReminder(),
+      ]).then(([s, u, d, sv, ax, r]) => {
         setStats(s);
         setUnlocked(u);
         setDate(d);
         setExamInput(d ?? "");
         setSaved([...sv].sort((a, b) => b.createdAt - a.createdAt));
+        setAvailable(ax);
+        setRem(r);
+        setReminderTime(r.time);
       });
     }, [])
   );
+
+  const toggleReminder = async () => {
+    const next = await setReminder({ enabled: !(reminder?.enabled ?? false) });
+    setRem(next);
+  };
+  const saveReminderTime = async () => {
+    if (!/^\d{2}:\d{2}$/.test(reminderTime)) return;
+    const next = await setReminder({ time: reminderTime, lastShown: null });
+    setRem(next);
+  };
+  const replayTutorial = async () => {
+    await resetTutorial();
+    router.replace("/onboarding");
+  };
 
   const xp = stats?.xp ?? 0;
   const lvl = levelFromXP(xp);
@@ -139,6 +168,128 @@ export default function ProfileScreen() {
             icon="award"
           />
         </View>
+
+        <Pressable
+          onPress={() => router.push("/rewards")}
+          style={[
+            styles.card,
+            { backgroundColor: c.card, borderColor: c.border, flexDirection: "row", alignItems: "center", gap: 12 },
+          ]}
+        >
+          <View style={[styles.iconRound, { backgroundColor: c.accent + "22" }]}>
+            <Feather name="gift" size={18} color={c.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, { color: c.foreground }]}>
+              Rewards Shop
+            </Text>
+            <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+              {available} XP available · spend it on perks
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={c.mutedForeground} />
+        </Pressable>
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <View style={styles.cardHead}>
+            <Feather name="bell" size={16} color={c.primary} />
+            <Text style={[styles.cardTitle, { color: c.foreground }]}>
+              Daily Study Reminder
+            </Text>
+            <Pressable
+              onPress={toggleReminder}
+              style={[
+                styles.toggle,
+                {
+                  backgroundColor: reminder?.enabled ? c.success : c.muted,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.toggleKnob,
+                  {
+                    transform: [
+                      { translateX: reminder?.enabled ? 18 : 0 },
+                    ],
+                  },
+                ]}
+              />
+            </Pressable>
+          </View>
+          <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+            We'll show a banner on Home at this time. Format: HH:MM (24h).
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TextInput
+              value={reminderTime}
+              onChangeText={setReminderTime}
+              placeholder="19:00"
+              placeholderTextColor={c.mutedForeground}
+              style={[
+                styles.dateInput,
+                {
+                  color: c.foreground,
+                  backgroundColor: c.background,
+                  borderColor: c.border,
+                },
+              ]}
+            />
+            <Pressable
+              onPress={saveReminderTime}
+              style={[styles.dateBtn, { backgroundColor: c.primary }]}
+            >
+              <Text style={styles.dateBtnText}>Save</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <Pressable
+          onPress={() => router.push("/study-tips")}
+          style={[
+            styles.card,
+            { backgroundColor: c.card, borderColor: c.border, flexDirection: "row", alignItems: "center", gap: 12 },
+          ]}
+        >
+          <View style={[styles.iconRound, { backgroundColor: c.primary + "22" }]}>
+            <Feather name="book" size={18} color={c.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, { color: c.foreground }]}>
+              Study Techniques
+            </Text>
+            <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+              Pomodoro, Active Recall, Feynman & more
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={c.mutedForeground} />
+        </Pressable>
+
+        <Pressable
+          onPress={replayTutorial}
+          style={[
+            styles.card,
+            { backgroundColor: c.card, borderColor: c.border, flexDirection: "row", alignItems: "center", gap: 12 },
+          ]}
+        >
+          <View style={[styles.iconRound, { backgroundColor: c.muted }]}>
+            <Feather name="play-circle" size={18} color={c.foreground} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, { color: c.foreground }]}>
+              Replay Tutorial
+            </Text>
+            <Text style={[styles.cardHint, { color: c.mutedForeground }]}>
+              See what each feature does again
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={c.mutedForeground} />
+        </Pressable>
 
         <View
           style={[
@@ -546,4 +697,24 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   deleteText: { fontFamily: "Inter_700Bold", fontSize: 12 },
+  iconRound: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toggle: {
+    width: 40,
+    height: 22,
+    borderRadius: 999,
+    padding: 2,
+    justifyContent: "center",
+  },
+  toggleKnob: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "#fff",
+  },
 });

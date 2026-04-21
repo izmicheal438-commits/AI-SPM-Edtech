@@ -128,6 +128,27 @@ export default function BrainScreen() {
           </View>
         </View>
 
+        <Pressable
+          onPress={() => router.push("/study-tips")}
+          style={[
+            styles.tipsLink,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <View style={[styles.tipsIcon, { backgroundColor: c.primary + "22" }]}>
+            <Feather name="book" size={16} color={c.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.tipsTitle, { color: c.foreground }]}>
+              Study Techniques
+            </Text>
+            <Text style={[styles.tipsSub, { color: c.mutedForeground }]}>
+              7 proven methods top scorers use
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={c.mutedForeground} />
+        </Pressable>
+
         <Pressable onPress={generateInsight} disabled={loading}>
           <LinearGradient
             colors={[c.primary, c.accent]}
@@ -329,4 +350,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  tipsLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  tipsIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tipsTitle: { fontFamily: "Inter_700Bold", fontSize: 14 },
+  tipsSub: { fontFamily: "Inter_400Regular", fontSize: 12, marginTop: 2 },
 });

@@ -23,6 +23,8 @@ import {
   type DailyQuest,
   type Stats,
 } from "@/lib/gamification";
+import { dismissReminder, shouldShowReminder } from "@/lib/rewards";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 const SUBJECTS_OF_DAY = [
   "Mathematics",
@@ -41,6 +43,7 @@ export default function HomeScreen() {
   const [quest, setQuest] = useState<DailyQuest | null>(null);
   const [examDate, setExam] = useState<string | null>(null);
   const [askInput, setAskInput] = useState("");
+  const [showReminder, setShowReminder] = useState(false);
 
   const submitAsk = () => {
     const q = askInput.trim();
@@ -51,15 +54,24 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      Promise.all([getStats(), getQuest(), getExamDate()]).then(
-        ([s, q, e]) => {
-          setStats(s);
-          setQuest(q);
-          setExam(e);
-        }
-      );
+      Promise.all([
+        getStats(),
+        getQuest(),
+        getExamDate(),
+        shouldShowReminder(),
+      ]).then(([s, q, e, r]) => {
+        setStats(s);
+        setQuest(q);
+        setExam(e);
+        setShowReminder(r);
+      });
     }, [])
   );
+
+  const dismissBanner = async () => {
+    setShowReminder(false);
+    await dismissReminder();
+  };
 
   const topPad =
     Platform.OS === "web" ? Math.max(insets.top, 24) : insets.top;
@@ -81,6 +93,21 @@ export default function HomeScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
+      {showReminder && (
+        <Animated.View
+          entering={FadeInDown.duration(350)}
+          style={[styles.reminder, { backgroundColor: c.warning + "22", borderColor: c.warning }]}
+        >
+          <Feather name="bell" size={16} color={c.warning} />
+          <Text style={[styles.reminderText, { color: c.foreground }]}>
+            Time to study! Keep your streak alive.
+          </Text>
+          <Pressable onPress={dismissBanner} haptic={false}>
+            <Feather name="x" size={16} color={c.mutedForeground} />
+          </Pressable>
+        </Animated.View>
+      )}
+
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.greet, { color: c.mutedForeground }]}>
@@ -115,7 +142,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <View style={styles.section}>
+      <Animated.View entering={FadeInDown.delay(50).duration(400)} style={styles.section}>
         <View
           style={[
             styles.xpCard,
@@ -142,9 +169,9 @@ export default function HomeScreen() {
             {lvl.need - lvl.into} XP to Level {lvl.level + 1}
           </Text>
         </View>
-      </View>
+      </Animated.View>
 
-      <View style={styles.dualRow}>
+      <Animated.View entering={FadeInDown.delay(100).duration(400)} style={styles.dualRow}>
         <Pressable
           onPress={() => router.push("/profile")}
           style={[
@@ -194,6 +221,35 @@ export default function HomeScreen() {
           <Text style={[styles.dualValue, { color: c.foreground }]}>
             {daySubject}
           </Text>
+        </Pressable>
+      </Animated.View>
+
+      <View style={styles.tipsRow}>
+        <Pressable
+          onPress={() => router.push("/study-tips")}
+          style={[
+            styles.tipsBtn,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <Feather name="book" size={16} color={c.primary} />
+          <Text style={[styles.tipsBtnText, { color: c.foreground }]}>
+            Study techniques
+          </Text>
+          <Feather name="chevron-right" size={16} color={c.mutedForeground} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.push("/rewards")}
+          style={[
+            styles.tipsBtn,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <Feather name="gift" size={16} color={c.accent} />
+          <Text style={[styles.tipsBtnText, { color: c.foreground }]}>
+            Rewards shop
+          </Text>
+          <Feather name="chevron-right" size={16} color={c.mutedForeground} />
         </Pressable>
       </View>
 
@@ -467,5 +523,37 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
+  },
+  reminder: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginHorizontal: 20,
+    marginBottom: 12,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  reminderText: { flex: 1, fontFamily: "Inter_600SemiBold", fontSize: 13 },
+  tipsRow: {
+    flexDirection: "row",
+    paddingHorizontal: 20,
+    gap: 10,
+    marginBottom: 18,
+  },
+  tipsBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  tipsBtnText: {
+    flex: 1,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 13,
   },
 });
