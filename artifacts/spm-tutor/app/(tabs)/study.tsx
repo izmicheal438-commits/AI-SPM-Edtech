@@ -20,21 +20,21 @@ type Tool = {
 const TOOLS: Tool[] = [
   {
     id: "quiz",
-    title: "Quiz Generator",
+    title: "Quizzes",
     blurb: "5 SPM-style MCQs",
     icon: "help-circle",
     gradient: ["#6366F1", "#8B5CF6"],
   },
   {
     id: "notes",
-    title: "Smart Notes",
+    title: "Notes",
     blurb: "Concise revision bullets",
     icon: "file-text",
     gradient: ["#10B981", "#06B6D4"],
   },
   {
     id: "mark",
-    title: "AI Marker",
+    title: "Marker",
     blurb: "Score & improve answer",
     icon: "check-circle",
     gradient: ["#F59E0B", "#EF4444"],
@@ -48,8 +48,8 @@ const TOOLS: Tool[] = [
   },
   {
     id: "solve",
-    title: "Step Solver",
-    blurb: "Math/science solutions",
+    title: "Solver",
+    blurb: "Math & science steps",
     icon: "trending-up",
     gradient: ["#3B82F6", "#0EA5E9"],
   },
@@ -119,10 +119,16 @@ export default function StudyScreen() {
               >
                 <Feather name={t.icon} size={20} color="#fff" />
               </LinearGradient>
-              <Text style={[styles.cardTitle, { color: c.foreground }]}>
+              <Text
+                style={[styles.cardTitle, { color: c.foreground }]}
+                numberOfLines={1}
+              >
                 {t.title}
               </Text>
-              <Text style={[styles.cardBlurb, { color: c.mutedForeground }]}>
+              <Text
+                style={[styles.cardBlurb, { color: c.mutedForeground }]}
+                numberOfLines={2}
+              >
                 {t.blurb}
               </Text>
             </Pressable>
@@ -155,23 +161,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginBottom: 10,
   },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 12,
+    paddingHorizontal: 6,
+  },
   card: {
-    width: "48%",
-    margin: "1%",
+    width: "48.5%",
     borderRadius: 20,
     borderWidth: 1,
-    padding: 16,
-    minHeight: 140,
+    padding: 14,
+    minHeight: 130,
   },
   cardIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
+    marginBottom: 10,
   },
-  cardTitle: { fontFamily: "Inter_700Bold", fontSize: 15, marginBottom: 4 },
-  cardBlurb: { fontFamily: "Inter_400Regular", fontSize: 12, lineHeight: 17 },
+  cardTitle: { fontFamily: "Inter_700Bold", fontSize: 15, marginBottom: 3 },
+  cardBlurb: { fontFamily: "Inter_400Regular", fontSize: 11, lineHeight: 15 },
 });

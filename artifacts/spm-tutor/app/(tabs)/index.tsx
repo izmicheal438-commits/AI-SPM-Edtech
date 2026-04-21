@@ -4,6 +4,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -39,6 +40,14 @@ export default function HomeScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [quest, setQuest] = useState<DailyQuest | null>(null);
   const [examDate, setExam] = useState<string | null>(null);
+  const [askInput, setAskInput] = useState("");
+
+  const submitAsk = () => {
+    const q = askInput.trim();
+    if (!q) return;
+    setAskInput("");
+    router.push({ pathname: "/chat", params: { q } } as never);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -262,31 +271,43 @@ export default function HomeScreen() {
         })}
       </View>
 
-      <View style={styles.quickRow}>
-        <Pressable
-          onPress={() => router.push("/chat")}
+      <Text style={[styles.sectionTitle, { color: c.foreground }]}>
+        Ask anything
+      </Text>
+      <View style={styles.askWrap}>
+        <View
           style={[
-            styles.quick,
+            styles.askBar,
             { backgroundColor: c.card, borderColor: c.border },
           ]}
         >
-          <Feather name="message-circle" size={20} color={c.primary} />
-          <Text style={[styles.quickText, { color: c.foreground }]}>
-            Ask AI
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push("/tool/quiz")}
-          style={[
-            styles.quick,
-            { backgroundColor: c.card, borderColor: c.border },
-          ]}
-        >
-          <Feather name="help-circle" size={20} color={c.accent} />
-          <Text style={[styles.quickText, { color: c.foreground }]}>
-            Quick Quiz
-          </Text>
-        </Pressable>
+          <Feather name="search" size={18} color={c.mutedForeground} />
+          <TextInput
+            value={askInput}
+            onChangeText={setAskInput}
+            placeholder="Type any SPM question…"
+            placeholderTextColor={c.mutedForeground}
+            style={[styles.askInput, { color: c.foreground }]}
+            returnKeyType="send"
+            onSubmitEditing={submitAsk}
+          />
+          <Pressable
+            onPress={submitAsk}
+            disabled={!askInput.trim()}
+            style={[
+              styles.askSend,
+              {
+                backgroundColor: askInput.trim() ? c.primary : c.muted,
+              },
+            ]}
+          >
+            <Feather
+              name="arrow-up"
+              size={18}
+              color={askInput.trim() ? "#fff" : c.mutedForeground}
+            />
+          </Pressable>
+        </View>
       </View>
     </ScrollView>
   );
@@ -423,21 +444,28 @@ const styles = StyleSheet.create({
   },
   questText: { fontFamily: "Inter_500Medium", fontSize: 14, flex: 1 },
   questCount: { fontFamily: "Inter_700Bold", fontSize: 12 },
-  quickRow: {
-    flexDirection: "row",
-    paddingHorizontal: 16,
-    gap: 8,
-    marginBottom: 8,
-  },
-  quick: {
-    flex: 1,
-    margin: 4,
+  askWrap: { paddingHorizontal: 20, marginBottom: 8 },
+  askBar: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    padding: 16,
+    paddingLeft: 14,
+    paddingRight: 6,
+    paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
   },
-  quickText: { fontFamily: "Inter_600SemiBold", fontSize: 14 },
+  askInput: {
+    flex: 1,
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+    paddingVertical: 10,
+  },
+  askSend: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

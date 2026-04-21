@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -36,13 +37,19 @@ const SUGGESTIONS = [
 export default function ChatScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ q?: string }>();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const listRef = useRef<FlatList<Msg>>(null);
+  const handledQ = useRef<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    loadJSON<Msg[]>(STORAGE_KEY, []).then(setMessages);
+    loadJSON<Msg[]>(STORAGE_KEY, []).then((m) => {
+      setMessages(m);
+      setHydrated(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -80,6 +87,14 @@ export default function ChatScreen() {
     },
     [messages, sending]
   );
+
+  useEffect(() => {
+    const q = typeof params.q === "string" ? params.q.trim() : "";
+    if (hydrated && q && handledQ.current !== q) {
+      handledQ.current = q;
+      void send(q);
+    }
+  }, [params.q, hydrated, send]);
 
   const clearChat = () => setMessages([]);
 

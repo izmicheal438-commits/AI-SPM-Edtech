@@ -29,6 +29,7 @@ export function Pressable({
   return (
     <RNPressable
       {...rest}
+      style={style}
       onPressIn={(e) => {
         Animated.spring(scale, {
           toValue: scaleTo,
@@ -54,7 +55,13 @@ export function Pressable({
         onPress?.(e);
       }}
     >
-      <Animated.View style={[{ transform: [{ scale }] }, style]}>
+      <Animated.View
+        style={{
+          flex: 1,
+          alignSelf: "stretch",
+          transform: [{ scale }],
+        }}
+      >
         {children}
       </Animated.View>
     </RNPressable>
