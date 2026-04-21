@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,13 +9,14 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: ai
+    description: AI tutor endpoints
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /ai/spm:
+    post:
+      operationId: spmGenerate
+      tags: [ai]
+      summary: Generate SPM tutor response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpmRequest"
+      responses:
+        "200":
+          description: Generated response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpmResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +51,26 @@ components:
           type: string
       required:
         - status
-
+    SpmRequest:
+      type: object
+      properties:
+        task:
+          type: string
+          enum: [chat, quiz, notes, mark, exam, solve]
+        input:
+          type: string
+        subject:
+          type: string
+      required:
+        - task
+        - input
+    SpmResponse:
+      type: object
+      properties:
+        text:
+          type: string
+        cached:
+          type: boolean
+      required:
+        - text
+        - cached

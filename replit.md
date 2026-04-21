@@ -1,27 +1,37 @@
-# Workspace
+# SPM AI Tutor
 
-## Overview
+A mobile (Expo) app that helps Malaysian SPM students study with AI. Powered by Gemini through the Replit AI Integrations proxy — no user API key required.
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Features
 
-## Stack
+- **AI Chat** — open-ended SPM tutor chat with persistent history (AsyncStorage).
+- **Quiz Generator** — 5 SPM-style MCQs from any topic.
+- **Smart Notes** — concise revision bullets.
+- **AI Marker** — grades and improves a written answer.
+- **Mock Exam** — generates a 5-question paper with marking scheme.
+- **Step Solver** — worked solutions for math/science questions.
+- **Saved library** — bookmark any AI output for later.
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+## Architecture
 
-## Key Commands
+Monorepo (pnpm) with three artifacts:
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+- `artifacts/spm-tutor` — Expo app (the product). Tabs: Tutor (home), Chat, Saved. Tool detail at `/tool/[id]`.
+- `artifacts/api-server` — Express server with `POST /api/ai/spm` route (`task`, `input`, `subject`). Builds a per-task prompt and calls Gemini `gemini-2.5-flash`. In-memory response cache.
+- `artifacts/mockup-sandbox` — design canvas (unused for production).
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+Shared libs:
+- `lib/integrations-gemini-ai` — Gemini SDK wrapper for the AI proxy.
+- `lib/api-spec` (OpenAPI) → generates `lib/api-zod` and `lib/api-client-react`.
+
+## Env / Secrets
+
+- `AI_INTEGRATIONS_GEMINI_BASE_URL`, `AI_INTEGRATIONS_GEMINI_API_KEY` — provisioned by the Gemini integration.
+- `EXPO_PUBLIC_DOMAIN` — used by the mobile client to call the API.
+
+## Notes
+
+- AsyncStorage keys: `spm:chat:v1` (chat history), `spm:saved:v1` (saved items).
+- Frontend uses direct `fetch` to `/api/ai/spm` (skips orval client to avoid base-URL configuration).
+- `lib/integrations-gemini-ai` template needed two fixes: `@types/node` devDep and named `AbortError` import from `p-retry`.
+- `@google/genai` added as a direct dep of `api-server` (esbuild externalizes `@google/*`).

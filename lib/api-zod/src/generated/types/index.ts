@@ -7,3 +7,6 @@
  */
 
 export * from "./healthStatus";
+export * from "./spmRequest";
+export * from "./spmRequestTask";
+export * from "./spmResponse";

@@ -8,3 +8,26 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type SpmRequestTask =
+  (typeof SpmRequestTask)[keyof typeof SpmRequestTask];
+
+export const SpmRequestTask = {
+  chat: "chat",
+  quiz: "quiz",
+  notes: "notes",
+  mark: "mark",
+  exam: "exam",
+  solve: "solve",
+} as const;
+
+export interface SpmRequest {
+  task: SpmRequestTask;
+  input: string;
+  subject?: string;
+}
+
+export interface SpmResponse {
+  text: string;
+  cached: boolean;
+}

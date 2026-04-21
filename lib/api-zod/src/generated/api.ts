@@ -8,9 +8,22 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
+});
+
+/**
+ * @summary Generate SPM tutor response
+ */
+export const SpmGenerateBody = zod.object({
+  task: zod.enum(["chat", "quiz", "notes", "mark", "exam", "solve"]),
+  input: zod.string(),
+  subject: zod.string().optional(),
+});
+
+export const SpmGenerateResponse = zod.object({
+  text: zod.string(),
+  cached: zod.boolean(),
 });
