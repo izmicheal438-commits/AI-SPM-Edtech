@@ -17,6 +17,7 @@ import { Pressable } from "@/components/Pressable";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { generateSpm } from "@/lib/api";
 import { loadJSON, saveJSON, uid } from "@/lib/storage";
+import { recordActivity } from "@/lib/gamification";
 
 type Msg = {
   id: string;
@@ -63,6 +64,7 @@ export default function ChatScreen() {
           ...m,
           { id: uid(), role: "assistant", content: reply || "(no response)" },
         ]);
+        void recordActivity("chat", 2);
       } catch (e) {
         setMessages((m) => [
           ...m,
@@ -89,6 +91,7 @@ export default function ChatScreen() {
       <ScreenHeader
         title="AI Chat"
         subtitle="Ask anything SPM-related"
+        showBack
         rightIcon={messages.length ? "trash-2" : undefined}
         onRightPress={clearChat}
       />

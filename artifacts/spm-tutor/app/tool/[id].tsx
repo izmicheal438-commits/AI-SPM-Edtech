@@ -21,6 +21,7 @@ import { SubjectPicker } from "@/components/SubjectPicker";
 import { Pressable } from "@/components/Pressable";
 import { generateSpm, type SpmTask } from "@/lib/api";
 import { loadJSON, saveJSON, uid } from "@/lib/storage";
+import { logWeakTopic, recordActivity } from "@/lib/gamification";
 
 type ToolMeta = {
   title: string;
@@ -92,14 +93,16 @@ const TOOLS: Record<string, ToolMeta> = {
 const SAVED_KEY = "spm:saved:v1";
 
 export default function ToolScreen() {
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; prefill?: string }>();
   const id = (params.id ?? "quiz") as string;
   const meta = TOOLS[id] ?? TOOLS.quiz;
   const c = useColors();
   const insets = useSafeAreaInsets();
 
   const [subject, setSubject] = useState<string | null>(null);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(
+    typeof params.prefill === "string" ? params.prefill : ""
+  );
   const [output, setOutput] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +126,7 @@ export default function ToolScreen() {
         subject: subject ?? undefined,
       });
       setOutput(res || "(no response)");
+      void recordActivity(meta.task, meta.task === "exam" ? 15 : 5);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
         () => {}
       );
@@ -217,31 +221,50 @@ export default function ToolScreen() {
         />
 
         {output && !loading && !error && (
-          <Pressable
-            onPress={save}
-            disabled={saved}
-            style={[
-              styles.saveBtn,
-              {
-                backgroundColor: saved ? c.success + "20" : c.card,
-                borderColor: saved ? c.success : c.border,
-              },
-            ]}
-          >
-            <Feather
-              name={saved ? "check" : "bookmark"}
-              size={16}
-              color={saved ? c.success : c.foreground}
-            />
-            <Text
+          <View style={{ gap: 10 }}>
+            <Pressable
+              onPress={save}
+              disabled={saved}
               style={[
-                styles.saveText,
-                { color: saved ? c.success : c.foreground },
+                styles.saveBtn,
+                {
+                  backgroundColor: saved ? c.success + "20" : c.card,
+                  borderColor: saved ? c.success : c.border,
+                },
               ]}
             >
-              {saved ? "Saved to library" : "Save to library"}
-            </Text>
-          </Pressable>
+              <Feather
+                name={saved ? "check" : "bookmark"}
+                size={16}
+                color={saved ? c.success : c.foreground}
+              />
+              <Text
+                style={[
+                  styles.saveText,
+                  { color: saved ? c.success : c.foreground },
+                ]}
+              >
+                {saved ? "Saved to library" : "Save to library"}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={async () => {
+                await logWeakTopic(input.trim(), subject ?? undefined);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+                  () => {}
+                );
+              }}
+              style={[
+                styles.saveBtn,
+                { backgroundColor: c.card, borderColor: c.border },
+              ]}
+            >
+              <Feather name="flag" size={16} color={c.warning} />
+              <Text style={[styles.saveText, { color: c.foreground }]}>
+                I struggle with this topic
+              </Text>
+            </Pressable>
+          </View>
         )}
       </KeyboardAwareScrollView>
     </View>

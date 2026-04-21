@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -7,87 +7,188 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFocusEffect, router } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
 
 import { useColors } from "@/hooks/useColors";
 import { Pressable } from "@/components/Pressable";
+import {
+  daysUntil,
+  getExamDate,
+  getQuest,
+  getStats,
+  levelFromXP,
+  type DailyQuest,
+  type Stats,
+} from "@/lib/gamification";
 
-type Tool = {
-  id: "quiz" | "notes" | "mark" | "exam" | "solve";
-  title: string;
-  blurb: string;
-  icon: React.ComponentProps<typeof Feather>["name"];
-  gradient: [string, string];
-};
-
-const TOOLS: Tool[] = [
-  {
-    id: "quiz",
-    title: "Quiz Generator",
-    blurb: "5 SPM-style MCQs from any topic",
-    icon: "help-circle",
-    gradient: ["#6366F1", "#8B5CF6"],
-  },
-  {
-    id: "notes",
-    title: "Smart Notes",
-    blurb: "Concise revision bullets",
-    icon: "file-text",
-    gradient: ["#10B981", "#06B6D4"],
-  },
-  {
-    id: "mark",
-    title: "AI Marker",
-    blurb: "Score and improve your answer",
-    icon: "check-circle",
-    gradient: ["#F59E0B", "#EF4444"],
-  },
-  {
-    id: "exam",
-    title: "Mock Exam",
-    blurb: "Mini paper + marking scheme",
-    icon: "clipboard",
-    gradient: ["#EC4899", "#A855F7"],
-  },
-  {
-    id: "solve",
-    title: "Step Solver",
-    blurb: "Math & science worked solutions",
-    icon: "trending-up",
-    gradient: ["#3B82F6", "#0EA5E9"],
-  },
+const SUBJECTS_OF_DAY = [
+  "Mathematics",
+  "Physics",
+  "Chemistry",
+  "Biology",
+  "Add Math",
+  "Sejarah",
+  "English",
 ];
 
 export default function HomeScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [quest, setQuest] = useState<DailyQuest | null>(null);
+  const [examDate, setExam] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      Promise.all([getStats(), getQuest(), getExamDate()]).then(
+        ([s, q, e]) => {
+          setStats(s);
+          setQuest(q);
+          setExam(e);
+        }
+      );
+    }, [])
+  );
+
   const topPad =
     Platform.OS === "web" ? Math.max(insets.top, 24) : insets.top;
+  const webBottom = Platform.OS === "web" ? 100 : 0;
+  const xp = stats?.xp ?? 0;
+  const lvl = levelFromXP(xp);
+  const pct = Math.min(1, lvl.into / lvl.need);
+  const streak = stats?.streak ?? 0;
+  const examDays = examDate ? daysUntil(examDate) : null;
+  const daySubject =
+    SUBJECTS_OF_DAY[new Date().getDay() % SUBJECTS_OF_DAY.length];
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={{
         paddingTop: topPad + 16,
-        paddingBottom: insets.bottom + 120,
+        paddingBottom: insets.bottom + 80 + webBottom,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.headWrap}>
-        <Text style={[styles.greeting, { color: c.mutedForeground }]}>
-          Selamat datang
-        </Text>
-        <Text style={[styles.title, { color: c.foreground }]}>
-          Your SPM tutor,{"\n"}always on.
-        </Text>
+      <View style={styles.head}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.greet, { color: c.mutedForeground }]}>
+            Selamat datang
+          </Text>
+          <Text style={[styles.title, { color: c.foreground }]}>
+            Level {lvl.level} Scholar
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.streakChip,
+            {
+              backgroundColor: streak > 0 ? "#F59E0B22" : c.card,
+              borderColor: streak > 0 ? "#F59E0B" : c.border,
+            },
+          ]}
+        >
+          <Feather
+            name="zap"
+            size={14}
+            color={streak > 0 ? "#F59E0B" : c.mutedForeground}
+          />
+          <Text
+            style={[
+              styles.streakText,
+              { color: streak > 0 ? "#F59E0B" : c.mutedForeground },
+            ]}
+          >
+            {streak} day{streak === 1 ? "" : "s"}
+          </Text>
+        </View>
       </View>
 
-      <Pressable
-        onPress={() => router.push("/chat")}
-        style={styles.heroWrap}
-      >
+      <View style={styles.section}>
+        <View
+          style={[
+            styles.xpCard,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <View style={styles.xpRow}>
+            <Text style={[styles.xpLabel, { color: c.mutedForeground }]}>
+              XP Progress
+            </Text>
+            <Text style={[styles.xpValue, { color: c.foreground }]}>
+              {xp} XP
+            </Text>
+          </View>
+          <View style={[styles.bar, { backgroundColor: c.muted }]}>
+            <LinearGradient
+              colors={[c.primary, c.accent]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={[styles.barFill, { width: `${pct * 100}%` }]}
+            />
+          </View>
+          <Text style={[styles.xpHint, { color: c.mutedForeground }]}>
+            {lvl.need - lvl.into} XP to Level {lvl.level + 1}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.dualRow}>
+        <Pressable
+          onPress={() => router.push("/profile")}
+          style={[
+            styles.dualCard,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <View
+            style={[
+              styles.dualIcon,
+              { backgroundColor: examDays != null ? "#EF444422" : c.muted },
+            ]}
+          >
+            <Feather
+              name="calendar"
+              size={18}
+              color={examDays != null ? "#EF4444" : c.mutedForeground}
+            />
+          </View>
+          <Text style={[styles.dualLabel, { color: c.mutedForeground }]}>
+            SPM in
+          </Text>
+          <Text style={[styles.dualValue, { color: c.foreground }]}>
+            {examDays != null
+              ? examDays > 0
+                ? `${examDays} day${examDays === 1 ? "" : "s"}`
+                : examDays === 0
+                ? "Today!"
+                : "Done"
+              : "Set date"}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push("/brain")}
+          style={[
+            styles.dualCard,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <View style={[styles.dualIcon, { backgroundColor: c.primary + "22" }]}>
+            <Feather name="target" size={18} color={c.primary} />
+          </View>
+          <Text style={[styles.dualLabel, { color: c.mutedForeground }]}>
+            Today's focus
+          </Text>
+          <Text style={[styles.dualValue, { color: c.foreground }]}>
+            {daySubject}
+          </Text>
+        </Pressable>
+      </View>
+
+      <Pressable onPress={() => router.push("/study")} style={styles.heroWrap}>
         <LinearGradient
           colors={[c.primary, c.accent]}
           start={{ x: 0, y: 0 }}
@@ -95,90 +196,179 @@ export default function HomeScreen() {
           style={styles.hero}
         >
           <View style={{ flex: 1 }}>
-            <Text style={styles.heroEyebrow}>Ask anything</Text>
-            <Text style={styles.heroTitle}>Open AI Chat</Text>
+            <Text style={styles.heroEyebrow}>1 Tap. 1 Study Session.</Text>
+            <Text style={styles.heroTitle}>Start studying</Text>
             <Text style={styles.heroSub}>
-              Type a question, get an exam-ready answer.
+              Pick a tool — quiz, notes, marker or solver.
             </Text>
           </View>
           <View style={styles.heroIcon}>
-            <Feather name="arrow-up-right" size={26} color="#fff" />
+            <Feather name="play" size={22} color="#fff" />
           </View>
         </LinearGradient>
       </Pressable>
 
-      <Text style={[styles.section, { color: c.foreground }]}>Tools</Text>
-
-      <View style={styles.grid}>
-        {TOOLS.map((t) => (
-          <Pressable
-            key={t.id}
-            onPress={() => router.push(`/tool/${t.id}`)}
-            style={[
-              styles.card,
-              { backgroundColor: c.card, borderColor: c.border },
-            ]}
-          >
-            <LinearGradient
-              colors={t.gradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.cardIcon}
-            >
-              <Feather name={t.icon} size={20} color="#fff" />
-            </LinearGradient>
-            <Text style={[styles.cardTitle, { color: c.foreground }]}>
-              {t.title}
-            </Text>
-            <Text style={[styles.cardBlurb, { color: c.mutedForeground }]}>
-              {t.blurb}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
+      <Text style={[styles.sectionTitle, { color: c.foreground }]}>
+        Daily Quest
+      </Text>
       <View
         style={[
-          styles.tip,
+          styles.questCard,
           { backgroundColor: c.card, borderColor: c.border },
         ]}
       >
-        <Feather name="info" size={16} color={c.primary} />
-        <Text style={[styles.tipText, { color: c.mutedForeground }]}>
-          Answers are tuned for the Malaysian SPM syllabus (Form 4 & 5).
-        </Text>
+        {quest?.tasks.map((t, idx) => {
+          const done = t.current >= t.target;
+          return (
+            <View
+              key={t.id}
+              style={[
+                styles.questRow,
+                idx > 0 && { borderTopWidth: 1, borderTopColor: c.border },
+              ]}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  {
+                    backgroundColor: done ? c.success : "transparent",
+                    borderColor: done ? c.success : c.border,
+                  },
+                ]}
+              >
+                {done && <Feather name="check" size={14} color="#fff" />}
+              </View>
+              <Text
+                style={[
+                  styles.questText,
+                  {
+                    color: done ? c.mutedForeground : c.foreground,
+                    textDecorationLine: done ? "line-through" : "none",
+                  },
+                ]}
+              >
+                {t.label}
+              </Text>
+              <Text
+                style={[
+                  styles.questCount,
+                  { color: done ? c.success : c.mutedForeground },
+                ]}
+              >
+                {t.current}/{t.target}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+
+      <View style={styles.quickRow}>
+        <Pressable
+          onPress={() => router.push("/chat")}
+          style={[
+            styles.quick,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <Feather name="message-circle" size={20} color={c.primary} />
+          <Text style={[styles.quickText, { color: c.foreground }]}>
+            Ask AI
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push("/tool/quiz")}
+          style={[
+            styles.quick,
+            { backgroundColor: c.card, borderColor: c.border },
+          ]}
+        >
+          <Feather name="help-circle" size={20} color={c.accent} />
+          <Text style={[styles.quickText, { color: c.foreground }]}>
+            Quick Quiz
+          </Text>
+        </Pressable>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  headWrap: { paddingHorizontal: 20, marginBottom: 18 },
-  greeting: {
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    marginBottom: 18,
+  },
+  greet: {
     fontFamily: "Inter_500Medium",
-    fontSize: 14,
+    fontSize: 13,
+    marginBottom: 4,
     letterSpacing: 0.3,
-    marginBottom: 6,
   },
   title: {
     fontFamily: "Inter_700Bold",
-    fontSize: 30,
-    lineHeight: 36,
-    letterSpacing: -0.5,
+    fontSize: 26,
+    letterSpacing: -0.4,
   },
-  heroWrap: { paddingHorizontal: 20, marginBottom: 28 },
-  hero: {
-    borderRadius: 24,
-    padding: 22,
+  streakChip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-    minHeight: 130,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  streakText: { fontFamily: "Inter_700Bold", fontSize: 13 },
+  section: { paddingHorizontal: 20, marginBottom: 14 },
+  xpCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    gap: 10,
+  },
+  xpRow: { flexDirection: "row", alignItems: "center" },
+  xpLabel: { fontFamily: "Inter_500Medium", fontSize: 13, flex: 1 },
+  xpValue: { fontFamily: "Inter_700Bold", fontSize: 16 },
+  bar: { height: 10, borderRadius: 999, overflow: "hidden" },
+  barFill: { height: "100%", borderRadius: 999 },
+  xpHint: { fontFamily: "Inter_400Regular", fontSize: 12 },
+  dualRow: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    gap: 8,
+    marginBottom: 18,
+  },
+  dualCard: {
+    flex: 1,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 14,
+    gap: 8,
+    margin: 4,
+  },
+  dualIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dualLabel: { fontFamily: "Inter_500Medium", fontSize: 11, letterSpacing: 0.4 },
+  dualValue: { fontFamily: "Inter_700Bold", fontSize: 17 },
+  heroWrap: { paddingHorizontal: 20, marginBottom: 24 },
+  hero: {
+    borderRadius: 22,
+    padding: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 116,
   },
   heroEyebrow: {
     color: "rgba(255,255,255,0.85)",
     fontFamily: "Inter_500Medium",
-    fontSize: 12,
+    fontSize: 11,
     letterSpacing: 1,
     textTransform: "uppercase",
     marginBottom: 6,
@@ -186,14 +376,14 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: "#fff",
     fontFamily: "Inter_700Bold",
-    fontSize: 24,
-    marginBottom: 4,
+    fontSize: 22,
+    marginBottom: 2,
   },
   heroSub: {
     color: "rgba(255,255,255,0.92)",
     fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
+    fontSize: 13,
+    lineHeight: 18,
   },
   heroIcon: {
     width: 46,
@@ -203,58 +393,51 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.18)",
   },
-  section: {
+  sectionTitle: {
     fontFamily: "Inter_700Bold",
-    fontSize: 18,
+    fontSize: 16,
     paddingHorizontal: 20,
-    marginBottom: 12,
+    marginBottom: 10,
   },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 14,
-    gap: 0,
-  },
-  card: {
-    width: "48%",
-    margin: "1%",
-    borderRadius: 20,
+  questCard: {
+    marginHorizontal: 20,
+    borderRadius: 18,
     borderWidth: 1,
-    padding: 16,
-    minHeight: 140,
+    overflow: "hidden",
+    marginBottom: 22,
   },
-  cardIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+  questRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
   },
-  cardTitle: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 15,
-    marginBottom: 4,
+  questText: { fontFamily: "Inter_500Medium", fontSize: 14, flex: 1 },
+  questCount: { fontFamily: "Inter_700Bold", fontSize: 12 },
+  quickRow: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    gap: 8,
+    marginBottom: 8,
   },
-  cardBlurb: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  tip: {
-    marginHorizontal: 20,
-    marginTop: 24,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
+  quick: {
+    flex: 1,
+    margin: 4,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
   },
-  tipText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    flex: 1,
-    lineHeight: 18,
-  },
+  quickText: { fontFamily: "Inter_600SemiBold", fontSize: 14 },
 });

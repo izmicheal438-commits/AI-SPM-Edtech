@@ -58,6 +58,27 @@ Question: ${input}`;
   }
 }
 
+function trySolveLocal(input: string): string | null {
+  const cleaned = input
+    .trim()
+    .replace(/[?]/g, "")
+    .replace(/^(solve|evaluate|what\s+is|calculate|compute)\s+/i, "")
+    .trim();
+  if (!cleaned || cleaned.length > 100) return null;
+  if (!/^[\d+\-*/().\s^]+$/.test(cleaned)) return null;
+  const expr = cleaned.replace(/\^/g, "**");
+  try {
+    const result = Function(`"use strict"; return (${expr});`)();
+    if (typeof result !== "number" || !isFinite(result)) return null;
+    const pretty = Number.isInteger(result)
+      ? String(result)
+      : result.toFixed(4).replace(/\.?0+$/, "");
+    return `- Expression: ${cleaned}\n- Answer: ${pretty}`;
+  } catch {
+    return null;
+  }
+}
+
 router.post("/ai/spm", async (req, res) => {
   const parsed = SpmGenerateBody.safeParse(req.body);
   if (!parsed.success) {
@@ -73,6 +94,14 @@ router.post("/ai/spm", async (req, res) => {
   const cached = cache.get(hash);
   if (cached) {
     return res.json({ text: cached, cached: true });
+  }
+
+  if (task === "solve") {
+    const local = trySolveLocal(input);
+    if (local) {
+      cache.set(hash, local);
+      return res.json({ text: local, cached: false, local: true });
+    }
   }
 
   try {
