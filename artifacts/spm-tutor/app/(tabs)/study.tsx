@@ -61,7 +61,6 @@ const TOOLS: Tool[] = [
     blurb: "Spaced repetition deck",
     icon: "layers",
     gradient: ["#F59E0B", "#EF4444"],
-    pro: true,
   },
 ];
 

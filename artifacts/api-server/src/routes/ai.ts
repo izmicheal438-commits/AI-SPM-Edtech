@@ -52,6 +52,11 @@ Topic: ${input}`;
     case "solve":
       return `${SYSTEM}\n\nSolve step by step (SPM format). Show only key steps and final answer.${subj}
 Question: ${input}`;
+    case "flash":
+      return `You are an elite Malaysian SPM tutor. Generate exactly 10 flashcards for spaced-repetition study on the topic below.${subj}
+Return ONLY a valid JSON array, no prose, no markdown fences. Each item: {"q":"<short question, max 15 words>","a":"<concise answer, max 25 words>"}.
+Make Q short and recall-style (definitions, formulas, key facts). Avoid duplicates.
+Topic: ${input}`;
     case "chat":
     default:
       return `${SYSTEM}\n\nStudent question:${subj} ${input}`;

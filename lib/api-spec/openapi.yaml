@@ -188,7 +188,7 @@ components:
       properties:
         task:
           type: string
-          enum: [chat, quiz, notes, mark, exam, solve]
+          enum: [chat, quiz, notes, mark, exam, solve, flash]
         input:
           type: string
         subject:

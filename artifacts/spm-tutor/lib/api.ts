@@ -1,7 +1,7 @@
 const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 const BASE_URL = DOMAIN ? `https://${DOMAIN}` : "";
 
-export type SpmTask = "chat" | "quiz" | "notes" | "mark" | "exam" | "solve";
+export type SpmTask = "chat" | "quiz" | "notes" | "mark" | "exam" | "solve" | "flash";
 
 export async function generateSpm(opts: {
   task: SpmTask;

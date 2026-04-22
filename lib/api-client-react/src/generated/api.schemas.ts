@@ -19,6 +19,7 @@ export const SpmRequestTask = {
   mark: "mark",
   exam: "exam",
   solve: "solve",
+  flash: "flash",
 } as const;
 
 export interface SpmRequest {

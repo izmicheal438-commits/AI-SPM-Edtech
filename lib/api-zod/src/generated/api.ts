@@ -18,7 +18,7 @@ export const HealthCheckResponse = zod.object({
  * @summary Generate SPM tutor response
  */
 export const SpmGenerateBody = zod.object({
-  task: zod.enum(["chat", "quiz", "notes", "mark", "exam", "solve"]),
+  task: zod.enum(["chat", "quiz", "notes", "mark", "exam", "solve", "flash"]),
   input: zod.string(),
   subject: zod.string().optional(),
 });
