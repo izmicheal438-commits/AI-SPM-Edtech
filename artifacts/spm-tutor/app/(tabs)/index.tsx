@@ -24,7 +24,16 @@ import {
   type Stats,
 } from "@/lib/gamification";
 import { dismissReminder, shouldShowReminder } from "@/lib/rewards";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, {
+  Easing,
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
+import { useEffect } from "react";
 
 const SUBJECTS_OF_DAY = [
   "Mathematics",
@@ -84,6 +93,33 @@ export default function HomeScreen() {
   const daySubject =
     SUBJECTS_OF_DAY[new Date().getDay() % SUBJECTS_OF_DAY.length];
 
+  const flame = useSharedValue(0);
+  const barAnim = useSharedValue(0);
+  useEffect(() => {
+    if (streak > 0) {
+      flame.value = withRepeat(
+        withSequence(
+          withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }),
+          withTiming(0, { duration: 700, easing: Easing.in(Easing.quad) })
+        ),
+        -1,
+        true
+      );
+    } else {
+      flame.value = 0;
+    }
+  }, [streak, flame]);
+  useEffect(() => {
+    barAnim.value = withTiming(pct, { duration: 900, easing: Easing.out(Easing.cubic) });
+  }, [pct, barAnim]);
+
+  const flameStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + flame.value * 0.18 }],
+  }));
+  const barStyle = useAnimatedStyle(() => ({
+    width: `${barAnim.value * 100}%`,
+  }));
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -126,11 +162,13 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <Feather
-            name="zap"
-            size={14}
-            color={streak > 0 ? "#F59E0B" : c.mutedForeground}
-          />
+          <Animated.View style={flameStyle}>
+            <Feather
+              name="zap"
+              size={14}
+              color={streak > 0 ? "#F59E0B" : c.mutedForeground}
+            />
+          </Animated.View>
           <Text
             style={[
               styles.streakText,
@@ -158,12 +196,14 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={[styles.bar, { backgroundColor: c.muted }]}>
-            <LinearGradient
-              colors={[c.primary, c.accent]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={[styles.barFill, { width: `${pct * 100}%` }]}
-            />
+            <Animated.View style={[styles.barFill, barStyle]}>
+              <LinearGradient
+                colors={[c.primary, c.accent]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={StyleSheet.absoluteFill}
+              />
+            </Animated.View>
           </View>
           <Text style={[styles.xpHint, { color: c.mutedForeground }]}>
             {lvl.need - lvl.into} XP to Level {lvl.level + 1}
@@ -252,6 +292,33 @@ export default function HomeScreen() {
           <Feather name="chevron-right" size={16} color={c.mutedForeground} />
         </Pressable>
       </View>
+
+      <Animated.View entering={FadeInDown.delay(160).duration(420)}>
+        <Pressable
+          onPress={() => router.push("/premium")}
+          style={styles.premiumWrap}
+        >
+          <LinearGradient
+            colors={["#F59E0B", "#EF4444", "#EC4899"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.premium}
+          >
+            <View style={styles.premiumIcon}>
+              <Feather name="award" size={20} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.premiumTitle}>Go Pro</Text>
+              <Text style={styles.premiumSub}>
+                Unlimited AI · flashcards · photo solver
+              </Text>
+            </View>
+            <View style={styles.premiumBadge}>
+              <Text style={styles.premiumBadgeText}>NEW</Text>
+            </View>
+          </LinearGradient>
+        </Pressable>
+      </Animated.View>
 
       <Pressable onPress={() => router.push("/study")} style={styles.heroWrap}>
         <LinearGradient
@@ -555,5 +622,44 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Inter_600SemiBold",
     fontSize: 13,
+  },
+  premiumWrap: { paddingHorizontal: 20, marginBottom: 18 },
+  premium: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 14,
+    borderRadius: 18,
+  },
+  premiumIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.22)",
+  },
+  premiumTitle: {
+    color: "#fff",
+    fontFamily: "Inter_700Bold",
+    fontSize: 16,
+  },
+  premiumSub: {
+    color: "rgba(255,255,255,0.92)",
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    marginTop: 2,
+  },
+  premiumBadge: {
+    backgroundColor: "rgba(0,0,0,0.25)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  premiumBadgeText: {
+    color: "#fff",
+    fontFamily: "Inter_700Bold",
+    fontSize: 10,
+    letterSpacing: 0.6,
   },
 });

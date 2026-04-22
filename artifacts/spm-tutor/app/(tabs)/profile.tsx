@@ -231,6 +231,45 @@ export default function ProfileScreen() {
         </View>
 
         <Pressable
+          onPress={() => router.push("/premium")}
+          style={{ borderRadius: 16, overflow: "hidden" }}
+        >
+          <LinearGradient
+            colors={["#F59E0B", "#EF4444", "#EC4899"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              padding: 14,
+            }}
+          >
+            <View
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 12,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "rgba(255,255,255,0.22)",
+              }}
+            >
+              <Feather name="award" size={18} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: "#fff", fontFamily: "Inter_700Bold", fontSize: 15 }}>
+                Upgrade to Pro
+              </Text>
+              <Text style={{ color: "rgba(255,255,255,0.92)", fontFamily: "Inter_400Regular", fontSize: 12, marginTop: 2 }}>
+                Unlock unlimited AI, flashcards & more
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={18} color="#fff" />
+          </LinearGradient>
+        </Pressable>
+
+        <Pressable
           onPress={() => router.push("/rewards")}
           style={[
             styles.card,

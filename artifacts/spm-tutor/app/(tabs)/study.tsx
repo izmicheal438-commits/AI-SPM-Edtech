@@ -4,17 +4,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useColors } from "@/hooks/useColors";
 import { Pressable } from "@/components/Pressable";
 import { ScreenHeader } from "@/components/ScreenHeader";
 
 type Tool = {
-  id: "quiz" | "notes" | "mark" | "exam" | "solve";
+  id: "quiz" | "notes" | "mark" | "exam" | "solve" | "flash";
   title: string;
   blurb: string;
   icon: React.ComponentProps<typeof Feather>["name"];
   gradient: [string, string];
+  pro?: boolean;
 };
 
 const TOOLS: Tool[] = [
@@ -52,6 +54,14 @@ const TOOLS: Tool[] = [
     blurb: "Math & science steps",
     icon: "trending-up",
     gradient: ["#3B82F6", "#0EA5E9"],
+  },
+  {
+    id: "flash",
+    title: "Flashcards",
+    blurb: "Spaced repetition deck",
+    icon: "layers",
+    gradient: ["#F59E0B", "#EF4444"],
+    pro: true,
   },
 ];
 
@@ -102,36 +112,50 @@ export default function StudyScreen() {
         <Text style={[styles.section, { color: c.foreground }]}>Tools</Text>
 
         <View style={styles.grid}>
-          {TOOLS.map((t) => (
-            <Pressable
+          {TOOLS.map((t, i) => (
+            <Animated.View
               key={t.id}
-              onPress={() => router.push(`/tool/${t.id}`)}
-              style={[
-                styles.card,
-                { backgroundColor: c.card, borderColor: c.border },
-              ]}
+              entering={FadeInDown.delay(80 + i * 60).duration(380)}
+              style={styles.cellWrap}
             >
-              <LinearGradient
-                colors={t.gradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.cardIcon}
+              <Pressable
+                onPress={() =>
+                  t.pro ? router.push("/premium") : router.push(`/tool/${t.id}`)
+                }
+                style={[
+                  styles.card,
+                  { backgroundColor: c.card, borderColor: c.border },
+                ]}
               >
-                <Feather name={t.icon} size={20} color="#fff" />
-              </LinearGradient>
-              <Text
-                style={[styles.cardTitle, { color: c.foreground }]}
-                numberOfLines={1}
-              >
-                {t.title}
-              </Text>
-              <Text
-                style={[styles.cardBlurb, { color: c.mutedForeground }]}
-                numberOfLines={2}
-              >
-                {t.blurb}
-              </Text>
-            </Pressable>
+                <LinearGradient
+                  colors={t.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.cardIcon}
+                >
+                  <Feather name={t.icon} size={20} color="#fff" />
+                </LinearGradient>
+                <View style={styles.cardTitleRow}>
+                  <Text
+                    style={[styles.cardTitle, { color: c.foreground }]}
+                    numberOfLines={1}
+                  >
+                    {t.title}
+                  </Text>
+                  {t.pro && (
+                    <View style={styles.proBadge}>
+                      <Text style={styles.proBadgeText}>PRO</Text>
+                    </View>
+                  )}
+                </View>
+                <Text
+                  style={[styles.cardBlurb, { color: c.mutedForeground }]}
+                  numberOfLines={2}
+                >
+                  {t.blurb}
+                </Text>
+              </Pressable>
+            </Animated.View>
           ))}
         </View>
       </ScrollView>
@@ -168,12 +192,30 @@ const styles = StyleSheet.create({
     rowGap: 12,
     paddingHorizontal: 6,
   },
+  cellWrap: { width: "48.5%" },
   card: {
-    width: "48.5%",
     borderRadius: 20,
     borderWidth: 1,
     padding: 14,
     minHeight: 130,
+  },
+  cardTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 3,
+  },
+  proBadge: {
+    backgroundColor: "#F59E0B",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
+  },
+  proBadgeText: {
+    color: "#fff",
+    fontFamily: "Inter_700Bold",
+    fontSize: 9,
+    letterSpacing: 0.5,
   },
   cardIcon: {
     width: 38,
@@ -183,6 +225,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 10,
   },
-  cardTitle: { fontFamily: "Inter_700Bold", fontSize: 15, marginBottom: 3 },
+  cardTitle: { fontFamily: "Inter_700Bold", fontSize: 15, flex: 1 },
   cardBlurb: { fontFamily: "Inter_400Regular", fontSize: 11, lineHeight: 15 },
 });
