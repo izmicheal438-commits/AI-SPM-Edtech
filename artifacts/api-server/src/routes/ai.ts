@@ -50,8 +50,8 @@ ${input}`;
 - After all questions, add "--- MARKING SCHEME ---" with concise model answers
 Topic: ${input}`;
     case "solve":
-      return `${SYSTEM}\n\nSolve step by step (SPM format). Show only key steps and final answer.${subj}
-Question: ${input}`;
+      return `${SYSTEM}\n\nSolve step by step (SPM format). If an image is attached, read the question from the image (it may contain handwriting, math symbols, diagrams, or printed text). Show only key steps and the final answer. If multiple questions appear in the image, solve each.${subj}
+Question: ${input || "(see attached image)"}`;
     case "flash":
       return `You are an elite Malaysian SPM tutor. Generate exactly 10 flashcards for spaced-repetition study on the topic below.${subj}
 Return ONLY a valid JSON array, no prose, no markdown fences. Each item: {"q":"<short question, max 15 words>","a":"<concise answer, max 25 words>"}.
@@ -90,10 +90,22 @@ router.post("/ai/spm", async (req, res) => {
     return res.status(400).json({ error: "Invalid request" });
   }
   const { task, input, subject } = parsed.data;
+  const imageBase64 =
+    typeof (req.body as Record<string, unknown>).imageBase64 === "string"
+      ? ((req.body as Record<string, unknown>).imageBase64 as string)
+      : undefined;
+  const imageMime =
+    typeof (req.body as Record<string, unknown>).imageMime === "string"
+      ? ((req.body as Record<string, unknown>).imageMime as string)
+      : "image/jpeg";
 
   const hash = crypto
     .createHash("sha256")
-    .update(`${task}|${subject ?? ""}|${input.trim().toLowerCase()}`)
+    .update(
+      `${task}|${subject ?? ""}|${input.trim().toLowerCase()}|${
+        imageBase64 ? imageBase64.slice(0, 64) : ""
+      }`
+    )
     .digest("hex");
 
   const cached = cache.get(hash);
@@ -101,7 +113,7 @@ router.post("/ai/spm", async (req, res) => {
     return res.json({ text: cached, cached: true });
   }
 
-  if (task === "solve") {
+  if (task === "solve" && !imageBase64) {
     const local = trySolveLocal(input);
     if (local) {
       cache.set(hash, local);
@@ -111,9 +123,17 @@ router.post("/ai/spm", async (req, res) => {
 
   try {
     const prompt = buildPrompt(task, input, subject);
+    const parts: Array<
+      { text: string } | { inlineData: { mimeType: string; data: string } }
+    > = [{ text: prompt }];
+    if (imageBase64) {
+      parts.push({
+        inlineData: { mimeType: imageMime, data: imageBase64 },
+      });
+    }
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      contents: [{ role: "user", parts }],
       config: { maxOutputTokens: 8192 },
     });
     const text = (response.text ?? "").trim();

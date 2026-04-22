@@ -9,6 +9,9 @@ import type { SpmRequestTask } from "./spmRequestTask";
 
 export interface SpmRequest {
   task: SpmRequestTask;
+  /** Optional base64-encoded image (without data URI prefix). Used by solver to read questions from photos. */
+  imageBase64?: string;
+  imageMime?: string;
   input: string;
   subject?: string;
 }

@@ -7,6 +7,8 @@ export async function generateSpm(opts: {
   task: SpmTask;
   input: string;
   subject?: string;
+  imageBase64?: string;
+  imageMime?: string;
 }): Promise<string> {
   const res = await fetch(`${BASE_URL}/api/ai/spm`, {
     method: "POST",

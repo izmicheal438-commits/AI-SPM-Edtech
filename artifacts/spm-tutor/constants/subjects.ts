@@ -19,4 +19,9 @@ export const SUBJECTS: Subject[] = [
   { id: "history", name: "Sejarah", icon: "clock", color: "#D97706" },
   { id: "geography", name: "Geography", icon: "map", color: "#06B6D4" },
   { id: "moral", name: "Pendidikan Moral", icon: "heart", color: "#EC4899" },
+  { id: "science", name: "Science", icon: "thermometer", color: "#14B8A6" },
+  { id: "pai", name: "Pendidikan Islam", icon: "moon", color: "#0EA5E9" },
+  { id: "account", name: "Accounting", icon: "book", color: "#6366F1" },
+  { id: "economics", name: "Economics", icon: "bar-chart-2", color: "#F97316" },
+  { id: "business", name: "Business", icon: "briefcase", color: "#84CC16" },
 ];

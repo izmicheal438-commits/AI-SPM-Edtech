@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 
 import { useColors } from "@/hooks/useColors";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -107,11 +109,53 @@ export default function ToolScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [photo, setPhoto] = useState<{ uri: string; base64: string; mime: string } | null>(null);
 
+  const supportsPhoto = id === "solve";
   const canRun = useMemo(
-    () => input.trim().length > 1 && !loading,
-    [input, loading]
+    () => (input.trim().length > 1 || photo != null) && !loading,
+    [input, photo, loading]
   );
+
+  const pickImage = async (mode: "camera" | "library") => {
+    try {
+      if (mode === "camera") {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (perm.status !== "granted") {
+          setError("Camera permission denied. You can still upload from your library.");
+          return;
+        }
+        const r = await ImagePicker.launchCameraAsync({
+          base64: true,
+          quality: 0.6,
+          allowsEditing: true,
+        });
+        if (!r.canceled && r.assets[0]?.base64) {
+          setPhoto({
+            uri: r.assets[0].uri,
+            base64: r.assets[0].base64,
+            mime: r.assets[0].mimeType ?? "image/jpeg",
+          });
+        }
+      } else {
+        const r = await ImagePicker.launchImageLibraryAsync({
+          base64: true,
+          quality: 0.6,
+          allowsEditing: true,
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        });
+        if (!r.canceled && r.assets[0]?.base64) {
+          setPhoto({
+            uri: r.assets[0].uri,
+            base64: r.assets[0].base64,
+            mime: r.assets[0].mimeType ?? "image/jpeg",
+          });
+        }
+      }
+    } catch {
+      setError("Couldn't access the image. Try again.");
+    }
+  };
 
   const run = async () => {
     if (!canRun) return;
@@ -122,8 +166,10 @@ export default function ToolScreen() {
     try {
       const res = await generateSpm({
         task: meta.task,
-        input: input.trim(),
+        input: input.trim() || (photo ? "Solve the question in this image." : ""),
         subject: subject ?? undefined,
+        imageBase64: photo?.base64,
+        imageMime: photo?.mime,
       });
       setOutput(res || "(no response)");
       void recordActivity(meta.task, meta.task === "exam" ? 15 : 5);
@@ -203,6 +249,74 @@ export default function ToolScreen() {
             ]}
           />
         </View>
+
+        {supportsPhoto && (
+          <View style={{ gap: 10 }}>
+            <Text style={[styles.label, { color: c.foreground }]}>
+              Or snap a question
+            </Text>
+            {photo && (
+              <View
+                style={{
+                  borderRadius: 14,
+                  overflow: "hidden",
+                  borderWidth: 1,
+                  borderColor: c.border,
+                  position: "relative",
+                }}
+              >
+                <Image
+                  source={{ uri: photo.uri }}
+                  style={{ width: "100%", height: 180 }}
+                  resizeMode="cover"
+                />
+                <Pressable
+                  onPress={() => setPhoto(null)}
+                  style={{
+                    position: "absolute",
+                    top: 8,
+                    right: 8,
+                    backgroundColor: "rgba(0,0,0,0.55)",
+                    width: 30,
+                    height: 30,
+                    borderRadius: 15,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                  haptic={false}
+                >
+                  <Feather name="x" size={16} color="#fff" />
+                </Pressable>
+              </View>
+            )}
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <Pressable
+                onPress={() => pickImage("camera")}
+                style={[
+                  styles.photoBtn,
+                  { backgroundColor: c.card, borderColor: c.border },
+                ]}
+              >
+                <Feather name="camera" size={16} color={c.primary} />
+                <Text style={[styles.photoText, { color: c.foreground }]}>
+                  Camera
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => pickImage("library")}
+                style={[
+                  styles.photoBtn,
+                  { backgroundColor: c.card, borderColor: c.border },
+                ]}
+              >
+                <Feather name="image" size={16} color={c.accent} />
+                <Text style={[styles.photoText, { color: c.foreground }]}>
+                  Upload photo
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
 
         <PrimaryButton
           label={meta.cta}
@@ -292,4 +406,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   saveText: { fontFamily: "Inter_600SemiBold", fontSize: 14 },
+  photoBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  photoText: { fontFamily: "Inter_600SemiBold", fontSize: 13 },
 });

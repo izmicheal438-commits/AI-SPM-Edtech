@@ -19,6 +19,13 @@ export const HealthCheckResponse = zod.object({
  */
 export const SpmGenerateBody = zod.object({
   task: zod.enum(["chat", "quiz", "notes", "mark", "exam", "solve", "flash"]),
+  imageBase64: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional base64-encoded image (without data URI prefix). Used by solver to read questions from photos.",
+    ),
+  imageMime: zod.string().optional(),
   input: zod.string(),
   subject: zod.string().optional(),
 });

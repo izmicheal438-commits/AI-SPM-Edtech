@@ -32,6 +32,7 @@ import {
   setReminder,
   type Reminder,
 } from "@/lib/rewards";
+import { scheduleDailyReminder, cancelDailyReminder } from "@/lib/alarm";
 import { useAuth } from "@/lib/auth";
 
 type Saved = {
@@ -81,13 +82,22 @@ export default function ProfileScreen() {
   );
 
   const toggleReminder = async () => {
-    const next = await setReminder({ enabled: !(reminder?.enabled ?? false) });
+    const enabled = !(reminder?.enabled ?? false);
+    const next = await setReminder({ enabled });
     setRem(next);
+    if (enabled) {
+      await scheduleDailyReminder(next.time);
+    } else {
+      await cancelDailyReminder();
+    }
   };
   const saveReminderTime = async () => {
     if (!/^\d{2}:\d{2}$/.test(reminderTime)) return;
     const next = await setReminder({ time: reminderTime, lastShown: null });
     setRem(next);
+    if (next.enabled) {
+      await scheduleDailyReminder(next.time);
+    }
   };
   const replayTutorial = async () => {
     await resetTutorial();
